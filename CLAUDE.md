@@ -34,6 +34,19 @@ on rumps; that version lives in the git history.
 - **End time**: "Stops at HH:MM", the greyed-out top line of the menu while a
   timer runs.
 
+## Build
+
+Every build is a Release build; regenerate the project first. To build and
+install:
+
+```bash
+xcodegen
+xcodebuild -scheme MenubarTimer -configuration Release -derivedDataPath build
+cp -R build/Build/Products/Release/MenubarTimer.app /Applications/
+```
+
+`scripts/release.sh` builds Release too, for a GitHub release.
+
 ## Code
 
 - `Countdown` holds the one running timer as an end time, so a Mac that
