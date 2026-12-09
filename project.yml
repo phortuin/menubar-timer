@@ -45,10 +45,13 @@ targets:
   MenubarTimerTests:
     type: bundle.unit-test
     platform: macOS
+    # The tested files are compiled into the tests, so a test run doesn't
+    # launch the app: a launch adds a menu bar item and removes the time's up
+    # still scheduled for a timer running in the installed app.
     sources:
       - Tests
-    dependencies:
-      - target: MenubarTimer
+      - Sources/Timing.swift
+      - Sources/Eyes.swift
     settings:
       base:
         CODE_SIGN_IDENTITY: "-"

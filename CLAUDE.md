@@ -1,6 +1,6 @@
 # MenubarTimer — project notes
 
-A menu bar timer for macOS 27, SwiftUI (`MenuBarExtra`), no Dock icon. Built
+A menu bar timer for macOS 27, an AppKit status item and menu, no Dock icon. Built
 from `project.yml` with XcodeGen; the `.xcodeproj` is generated and not in
 git. Signed to run locally (no Apple ID). Until v0.2.1 it was a Python app
 on rumps; that version lives in the git history.
@@ -16,7 +16,21 @@ on rumps; that version lives in the git history.
   stays all solid until 30 are left. The solid part gets shorter every
   second, and its last pixel fades rather than going at once. Add five makes
   the bar and the solid part 5 minutes longer. When nothing runs, the menu
-  bar shows the timer icon instead.
+  bar shows the sleepy face instead.
+- **Eyes**: two pupils on the progress bar, which is their white. They rest
+  in the middle, now and then follow the pointer for a while (its
+  direction, not its distance, so mostly down and to the left), then blink
+  (slowly, not a snap) and glide back to the middle. While the menu is open
+  they stay on the pointer, still blinking now and then. Each is a hole in
+  the bar inside a ring, so it reads on the solid part, the faint part, and
+  with one eye on each.
+- **Sleepy face**: the menu bar icon while no timer runs: a solid pill the
+  size of a short progress bar, with closed eyes cut out of it.
+  While the menu is open it wakes: the eyes open and follow the pointer, as
+  on the progress bar. When the menu closes, and after Clear timer, they
+  glide to the middle and shut before the sleepy face returns. They can't start before macOS
+  reports the close: its two close signals (`menuDidClose` and the end of
+  tracking) arrive together, and there is no earlier one.
 - **Preset timers**: 5 min break (to wander, but not for too long), 30 min
   meeting, 60 min meeting, at the top of the menu while no timer runs. The break
   says "Back to work you fucking slacker", both meetings "Wrap it up!".
@@ -56,9 +70,33 @@ cp -R build/Build/Products/Release/MenubarTimer.app /Applications/
   `wholeSecond` and `secondsLeft` (the rounding of a timer's end and of
   the countdown), `barWidth` (how long the progress bar and the time left
   on it are) and `formatCountdown`.
-- `ProgressBar.swift` draws the progress bar, time included, as one template
-  image.
+- `ProgressBar.swift` draws the progress bar, time and eyes included, and the
+  sleepy face (`face`, awake with eyes or asleep without), each as one
+  template image: a single colour that macOS turns
+  black or white with the menu bar. Keep it that way; the eyes and face were
+  designed to need no colour of their own.
+- `MenuBar` owns the status item and builds the menu when it opens. It is
+  AppKit, not SwiftUI's `MenuBarExtra`, because the eyes swap the image frame
+  by frame.
+- `Eyes` runs the eyes' behaviour and moves them on the display's frames,
+  only while they move. `approach` (the easing) and `following` (where the
+  pointer sends them) are pure and covered by `Tests/EyesTests.swift`.
+- The test target compiles the files it tests instead of launching the app:
+  a launched app adds a menu bar item and removes the time's up scheduled by
+  the installed app. A file with new pure functions to test goes into its
+  `sources` in `project.yml`.
 - `Notifier` schedules the time's up with macOS and handles its +5 min
   button.
 - The texts of the 5 min break and the until timer come word for word from
   the Python version.
+
+## Performance budgets
+
+- **Idle**: no work between the ticks; with no timer running, the app does
+  nothing until the until time changes. Checked by reading `Countdown`.
+- **Eyes**: frames only while the eyes move or blink, or the menu is open;
+  none while they rest. A frame redraws only when the eyes moved. Outside
+  the menu the pointer is read from mouse events, only while the eyes follow
+  it; an open menu takes those events, so then it is read per frame. CPU
+  of the app while a timer runs stays under 1% averaged over a minute,
+  checked with `top` on the app's process.
