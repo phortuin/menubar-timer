@@ -12,7 +12,7 @@
 - When running, shows the time left and a progress bar instead of the icon
 - Works with dark/light color scheme
 
-Hat tip to [Camillo Visini](https://github.com/visini) for [this blog post](https://camillovisini.com/article/create-macos-menu-bar-app-pomodoro/) that the first, Python version was based on.
+Hat tip to [Camillo Visini](https://github.com/visini) for [this blog post](https://camillovisini.com/article/create-macos-menu-bar-app-pomodoro/) that the first, Python version was based on. The current, native version is built with [Claude Code](https://claude.com/claude-code).
 
 ## Download
 
@@ -22,7 +22,7 @@ The app isn't notarized by Apple, so macOS blocks it the first time you open it.
 
 ## Build
 
-A native SwiftUI app for macOS 27. The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+A native AppKit app for macOS 27. The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
 $ brew install xcodegen
