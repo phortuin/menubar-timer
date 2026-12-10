@@ -51,7 +51,6 @@ targets:
     sources:
       - Tests
       - Sources/Timing.swift
-      - Sources/Eyes.swift
     settings:
       base:
         CODE_SIGN_IDENTITY: "-"

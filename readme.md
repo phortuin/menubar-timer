@@ -22,7 +22,7 @@ The app isn't notarized by Apple, so macOS blocks it the first time you open it.
 
 ## Build
 
-A native AppKit app for macOS 27. The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+A native SwiftUI app for macOS 27. The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
 $ brew install xcodegen
